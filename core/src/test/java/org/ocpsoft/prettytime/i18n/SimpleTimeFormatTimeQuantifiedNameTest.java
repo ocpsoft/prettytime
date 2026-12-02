@@ -66,8 +66,10 @@ public class SimpleTimeFormatTimeQuantifiedNameTest
    @Test
    public void testFuturePluralNameEmpty() throws Exception
    {
+      // When a future plural name is not provided (HourFuturePluralName is empty), the
+      // generic plural name must be used as a fallback, so the time unit is never omitted.
       PrettyTime p = new PrettyTime(new Date(0));
-      Assert.assertEquals("2 from now", p.format(new Date(1000 * 60 * 60 * 2)));
+      Assert.assertEquals("2 hours from now", p.format(new Date(1000 * 60 * 60 * 2)));
    }
 
    @Test

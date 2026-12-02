@@ -163,9 +163,9 @@ public class SimpleTimeFormat implements TimeFormat, LocaleAware<SimpleTimeForma
 
    private String getPluralName(Duration duration)
    {
-      if (duration.isInFuture() && futurePluralName != null && futureSingularName.length() > 0)
+      if (duration.isInFuture() && futurePluralName != null && futurePluralName.length() > 0)
          return futurePluralName;
-      else if (duration.isInPast() && pastPluralName != null && pastSingularName.length() > 0)
+      else if (duration.isInPast() && pastPluralName != null && pastPluralName.length() > 0)
          return pastPluralName;
       else
          return pluralName;

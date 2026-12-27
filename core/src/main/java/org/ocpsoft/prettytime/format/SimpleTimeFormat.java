@@ -51,6 +51,8 @@ public class SimpleTimeFormat implements TimeFormat, LocaleAware<SimpleTimeForma
    private String futureSuffix = "";
    private String pastPrefix = "";
    private String pastSuffix = "";
+   private boolean attachFutureSuffix;
+   private boolean attachPastSuffix;
    private int roundingTolerance = 50;
 
    @Override
@@ -77,10 +79,12 @@ public class SimpleTimeFormat implements TimeFormat, LocaleAware<SimpleTimeForma
    {
       StringBuilder result = new StringBuilder();
       if (duration.isInPast()) {
-         result.append(pastPrefix).append(" ").append(time).append(" ").append(pastSuffix);
+         result.append(pastPrefix).append(" ").append(time)
+                  .append(suffixSeparator(time, attachPastSuffix)).append(pastSuffix);
       }
       else {
-         result.append(futurePrefix).append(" ").append(time).append(" ").append(futureSuffix);
+         result.append(futurePrefix).append(" ").append(time)
+                  .append(suffixSeparator(time, attachFutureSuffix)).append(futureSuffix);
       }
       return PATTERN_MULTIPLE_WHITESPACES.matcher(result).replaceAll(" ").trim();
    }
@@ -99,6 +103,14 @@ public class SimpleTimeFormat implements TimeFormat, LocaleAware<SimpleTimeForma
       long quantity = getQuantity(duration, round);
 
       return applyPattern(sign, unit, quantity);
+   }
+
+   private static String suffixSeparator(String time, boolean attach)
+   {
+      // Keep the usual whitespace folding if a custom pattern already ends in whitespace.
+      if (!attach || (time != null && !time.isEmpty() && time.charAt(time.length() - 1) <= ' '))
+         return " ";
+      return "";
    }
 
    private String applyPattern(final String sign, final String unit, final long quantity)
@@ -181,6 +193,15 @@ public class SimpleTimeFormat implements TimeFormat, LocaleAware<SimpleTimeForma
       return this;
    }
 
+   /**
+    * Attach only default suffixes that a subclass has not changed in its setters.
+    */
+   protected void setSuffixSpacing(boolean attach, String defaultFutureSuffix, String defaultPastSuffix)
+   {
+      attachFutureSuffix = attach && futureSuffix.equals(defaultFutureSuffix);
+      attachPastSuffix = attach && pastSuffix.equals(defaultPastSuffix);
+   }
+
    public SimpleTimeFormat setFuturePrefix(final String futurePrefix)
    {
       this.futurePrefix = futurePrefix.trim();
@@ -190,6 +211,7 @@ public class SimpleTimeFormat implements TimeFormat, LocaleAware<SimpleTimeForma
    public SimpleTimeFormat setFutureSuffix(final String futureSuffix)
    {
       this.futureSuffix = futureSuffix.trim();
+      attachFutureSuffix = false;
       return this;
    }
 
@@ -202,6 +224,7 @@ public class SimpleTimeFormat implements TimeFormat, LocaleAware<SimpleTimeForma
    public SimpleTimeFormat setPastSuffix(final String pastSuffix)
    {
       this.pastSuffix = pastSuffix.trim();
+      attachPastSuffix = false;
       return this;
    }
 
